@@ -223,10 +223,15 @@ document.addEventListener("DOMContentLoaded", () => {
         "4ev": "4-event",
         "4vnt": "4-event",
 
-        // CFMMER
+        // CFMMER / EST / USMS
         "cfmer": "cfmmer",
         "cfmr": "cfmmer",
         "cfme": "cfmmer",
+        "est beni mellal": "est beni mellal",
+        "benimellal": "beni mellal",
+        "beni-mellal": "beni mellal",
+        "usms": "usms",
+        "sultan moulay slimane": "sultan moulay slimane",
 
         // SMS / Chat
         "wht": "what",
@@ -336,6 +341,12 @@ document.addEventListener("DOMContentLoaded", () => {
         "websit": "website",
         "gitub": "github",
         "linkdin": "linkedin",
+        "bachlor": "bachelor",
+        "bachelour": "bachelor",
+        "bachelor degree": "bachelor",
+        "currunt": "current",
+        "curent": "current",
+        "currenly": "currently",
 
         // Short forms
         "whats": "what is",
@@ -393,7 +404,8 @@ document.addEventListener("DOMContentLoaded", () => {
         "give", "get", "find", "help", "hi", "hello", "and", "or",
         "age", "old", "live", "lives", "based", "from", "work",
         "job", "career", "study", "studies", "diploma", "degree",
-        "school", "university", "college", "cfmmer"
+        "school", "university", "college", "cfmmer", "bachelor",
+        "currently", "current", "pursuing"
     ];
 
 
@@ -601,7 +613,9 @@ document.addEventListener("DOMContentLoaded", () => {
         solarax: ["solarax", "solarax.ma"],
         "4-event": ["4event", "4 event", "4-event", "4events", "four event"],
         cfmmer: ["cfmmer"],
-        sgtm: ["sgtm"]
+        sgtm: ["sgtm"],
+        est: ["est beni mellal", "est", "ecole superieure de technologie"],
+        usms: ["usms", "universite sultan moulay slimane", "sultan moulay slimane"]
     };
 
 
@@ -642,7 +656,16 @@ document.addEventListener("DOMContentLoaded", () => {
             "education", "school", "studied", "study", "studies",
             "college", "university", "diploma", "degree", "bac",
             "baccalaureate", "technician", "specialized technician",
-            "qualification", "academic"
+            "qualification", "academic", "dts", "bachelor",
+            "est beni mellal", "usms", "sultan moulay slimane",
+            "final grade", "grade"
+        ],
+        current_studies: [
+            "current studies", "currently studying", "currently pursuing",
+            "what is he studying", "what is he studying now",
+            "current education", "current degree", "bachelor degree",
+            "studying now", "still studying", "what are you studying",
+            "ongoing studies", "in progress", "2026 2027"
         ],
         location: [
             "where", "location", "located", "address", "city",
@@ -961,6 +984,12 @@ document.addEventListener("DOMContentLoaded", () => {
         );
     }
 
+    function getCurrentStudies() {
+        return getEducation().find(item =>
+            item?.status === "Currently pursuing"
+        );
+    }
+
     function formatLocation(loc) {
         if (!loc) return "";
         if (typeof loc === "string") return loc;
@@ -1051,6 +1080,25 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
 
+    function formatEducationItem(item) {
+        const schoolName = typeof item.school === "string"
+            ? item.school
+            : (item.school?.name || "");
+        const schoolCity = typeof item.school === "object" && item.school?.city
+            ? ` — ${item.school.city}`
+            : "";
+        const university = item.university?.name
+            ? ` — ${item.university.name}${item.university.acronym ? " (" + item.university.acronym + ")" : ""}`
+            : "";
+        const option = item.option ? ` (${item.option})` : "";
+        const period = item.study_period || item.academic_year || item.year || "";
+        const grade = item.final_grade ? ` — Final grade: ${item.final_grade}` : "";
+        const status = item.status ? ` [${item.status}]` : "";
+
+        return `- ${item.diploma}${option}${schoolName ? " — " + schoolName + schoolCity : ""}${university}${period ? ` (${period})` : ""}${grade}${status}`;
+    }
+
+
     function responseEducation() {
         const education = getEducation();
 
@@ -1058,19 +1106,36 @@ document.addEventListener("DOMContentLoaded", () => {
             return "Wassim education information is not currently available.";
         }
 
-        const lines = education.map(item => {
-            const schoolName = typeof item.school === "string"
-                ? item.school
-                : (item.school?.name || "");
-            const schoolCity = typeof item.school === "object" && item.school?.city
-                ? ` — ${item.school.city}`
-                : "";
-            const option = item.option ? ` (${item.option})` : "";
-
-            return `- ${item.diploma}${option}${schoolName ? " — " + schoolName + schoolCity : ""} (${item.year})`;
-        });
+        const lines = education.map(formatEducationItem);
 
         return `Education:\n${lines.join("\n")}`;
+    }
+
+
+    function responseCurrentStudies() {
+        const current = getCurrentStudies();
+
+        if (!current) {
+            return "I don't currently have information about ongoing studies in my data.";
+        }
+
+        const school = current.school || {};
+        const uni = current.university || {};
+
+        let answer = `**Current studies:**\n`;
+        answer += `- Degree: ${current.diploma}${current.option ? " — " + current.option : ""}\n`;
+        if (school.name) {
+            answer += `- Institution: ${school.name}${school.acronym ? " (" + school.acronym + ")" : ""}${school.city ? ", " + school.city : ""}\n`;
+        }
+        if (uni.name) {
+            answer += `- University: ${uni.name}${uni.acronym ? " (" + uni.acronym + ")" : ""}\n`;
+        }
+        if (current.academic_year || current.study_period) {
+            answer += `- Academic year: ${current.academic_year || current.study_period}\n`;
+        }
+        answer += `- Status: ${current.status}`;
+
+        return answer;
     }
 
 
@@ -1102,6 +1167,8 @@ document.addEventListener("DOMContentLoaded", () => {
         if (data.platform) html += `\n**Platform:** [Official Platform](${data.platform})`;
         if (data.map) html += `\n**Location:** [Open in Maps](${data.map})`;
         html += `\n\n**Diploma:** ${school.diploma}${school.option ? " (" + school.option + ")" : ""}\n**Year:** ${school.year}`;
+        if (school.final_grade) html += `\n**Final grade:** ${school.final_grade}`;
+        if (school.status) html += `\n**Status:** ${school.status}`;
         return html;
     }
 
@@ -1485,6 +1552,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         switch (topic) {
             case "education": return responseEducation();
+            case "current_studies": return responseCurrentStudies();
             case "skills": return responseSkills();
             case "programming": return responseProgramming();
             case "ai": return responseAISkills();
@@ -1569,15 +1637,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
 
-    /**
-     * Generic search in the JSON data.
-     * v1.3.1 — Much stricter:
-     *   - Requires at least 2 meaningful query words
-     *   - Requires the entry to match ALL query words
-     *   - Requires at least 2 matched words
-     *   - Skips entries whose path ends in a numeric index (e.g. array items)
-     *     because those produce raw noise like "skills.programming_and_software.0: HTML"
-     */
     function genericSearch(text) {
         if (!window.userData) return null;
 
@@ -1736,6 +1795,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 if (selected === "skills") return responseSkills();
                 if (selected === "programming") return responseProgramming();
                 if (selected === "education") return responseEducation();
+                if (selected === "current_studies") return responseCurrentStudies();
                 if (selected === "experience") return responseExperience();
                 if (selected === "projects") return responseProjects();
                 if (selected === "companies") return responseCompanies();
@@ -1856,9 +1916,9 @@ document.addEventListener("DOMContentLoaded", () => {
             window.lastIntentName = "help";
             const helpIntro = window.visitorName ? `Sure, **${window.visitorName}**! ` : "";
             return helpIntro + pickRandom("help", [
-                () => `I can answer:\n- Birthday & age\n- Email, WhatsApp, phone\n- Instagram, Facebook, LinkedIn, GitHub\n- Skills (technical, programming, AI, design)\n- Education\n- Experience\n- Companies (Warstom, Weyra, 4-Event, Solarax)\n- Ecosystem & relationships\n- Languages\n- Projects\n- Location\n- Goals`,
-                () => `Ask me about the owner:\n- Skills & expertise\n- Companies & ecosystem\n- Projects\n- Contact info\n- Education & experience\n- Social media\n- Goals\n\nOr just say "hi"!`,
-                () => `You can ask things like:\n- "What is his email?"\n- "Tell me about Warstom"\n- "What are his skills?"\n- "Who is Wassim?"\n- "Show his Instagram"\n- "What is the ecosystem?"`
+                () => `I can answer:\n- Birthday & age\n- Email, WhatsApp, phone\n- Instagram, Facebook, LinkedIn, GitHub\n- Skills (technical, programming, AI, design)\n- Education & current studies\n- Experience\n- Companies (Warstom, Weyra, 4-Event, Solarax)\n- Ecosystem & relationships\n- Languages\n- Projects\n- Location\n- Goals`,
+                () => `Ask me about the owner:\n- Skills & expertise\n- Companies & ecosystem\n- Projects\n- Contact info\n- Education & current Bachelor studies\n- Social media\n- Goals\n\nOr just say "hi"!`,
+                () => `You can ask things like:\n- "What is his email?"\n- "Tell me about Warstom"\n- "What are his skills?"\n- "What is he studying now?"\n- "Who is Wassim?"\n- "Show his Instagram"`
             ])();
         }
 
@@ -1879,14 +1939,26 @@ document.addEventListener("DOMContentLoaded", () => {
             return responseCFMMER(fixedQuestion);
         }
 
-        // 14. Explicit company
+        // 14. Explicit current studies (EST Béni Mellal / USMS / Bachelor)
+        if (
+            topic === "current_studies" ||
+            entity === "est" ||
+            entity === "usms" ||
+            /\b(bachelor|currently studying|current studies|currently pursuing|est beni mellal|usms|sultan moulay slimane)\b/.test(fixedQuestion)
+        ) {
+            window.lastTopic = "current_studies";
+            window.lastIntentName = "current_studies";
+            return responseCurrentStudies();
+        }
+
+        // 15. Explicit company
         if (entity === "warstom" || entity === "weyra" || entity === "solarax" || entity === "4-event") {
             window.lastTopic = entity;
             window.lastIntentName = "company_detail";
             return responseCompany(entity);
         }
 
-        // 15. Contact
+        // 16. Contact
         if (
             topic === "contact" ||
             /\b(email|whatsapp|instagram|facebook|linkedin|github|phone|contact)\b/.test(fixedQuestion)
@@ -1896,7 +1968,7 @@ document.addEventListener("DOMContentLoaded", () => {
             return getContactResponse(fixedQuestion);
         }
 
-        // 16. Topic-based responses
+        // 17. Topic-based responses
         if (topic) {
             window.lastTopic = topic;
             window.lastIntentName = topic;
@@ -1906,6 +1978,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 case "birthday": return responseBirthday();
                 case "location": return responseLocation();
                 case "education": return responseEducation();
+                case "current_studies": return responseCurrentStudies();
                 case "skills": return responseSkills();
                 case "programming": return responseProgramming();
                 case "ai": return responseAISkills();
@@ -1924,7 +1997,7 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         }
 
-        // 17. Contextual follow-up
+        // 18. Contextual follow-up
         const previousEntity = getPreviousEntity();
 
         if (previousEntity &&
@@ -1940,7 +2013,7 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         }
 
-        // 18. Explicit programming catch — prevents falling into genericSearch noise
+        // 19. Explicit programming catch — prevents falling into genericSearch noise
         if (/\b(programming|languages?|coding|software|tech stack|tech skills)\b/i.test(fixedQuestion)) {
             // Only treat as programming if it's not clearly about human languages
             if (!/\b(english|french|arabic|spanish|darija)\b/i.test(fixedQuestion)) {
@@ -1950,7 +2023,7 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         }
 
-        // 19. Smart ambiguity handler
+        // 20. Smart ambiguity handler
         const topicScores = {};
         for (const [t, keywords] of Object.entries(TOPICS)) {
             let score = 0;
@@ -1973,7 +2046,7 @@ document.addEventListener("DOMContentLoaded", () => {
             return `${intro}I want to make sure I understand you correctly. Are you asking about:\n\n1. **${sortedTopics[0][0].replace(/_/g, " ")}**\n2. **${sortedTopics[1][0].replace(/_/g, " ")}**\n\nPlease type 1 or 2, or rephrase your question.`;
         }
 
-        // 20. Fallback
+        // 21. Fallback
         return fallbackResponse(fixedQuestion);
     }
 
@@ -2006,6 +2079,7 @@ document.addEventListener("DOMContentLoaded", () => {
         ],
         help: [
             "What are his skills?",
+            "What is he studying now?",
             "Tell me about Warstom",
             "Contact him"
         ],
