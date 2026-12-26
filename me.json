@@ -26,6 +26,8 @@
     {
       "diploma": "Baccalaureate in Life and Earth Sciences",
       "year": "2024",
+      "study_period": "2023-2024",
+      "status": "Completed",
       "school": {
         "name": "Lycée Allama Mohamed Sbihi",
         "city": "Salé",
@@ -34,7 +36,7 @@
       "note": "Obtained in 2024 (2023-2024)"
     },
     {
-      "diploma": "Specialized Technician in Electrical Engineering",
+      "diploma": "DTS Génie Électrique – Énergies Renouvelables",
       "option": "Renewable Energy - Solar",
       "school": {
         "name": "Centre de Formation dans les Métiers de la Maintenance et des Énergies Renouvelables",
@@ -47,7 +49,29 @@
       },
       "year": "2026",
       "study_period": "2024-2026",
-      "note": "Obtained in 2026"
+      "final_grade": "15.84/20",
+      "status": "Completed",
+      "note": "Obtained in 2026 (2024-2026) — DTS Génie Électrique, option Énergies Renouvelables, final grade 15.84/20"
+    },
+    {
+      "diploma": "Bachelor Technologie",
+      "degree_type": "Bachelor",
+      "option": "Énergies Renouvelables, Hydrogène Vert et Systèmes Énergétiques Intelligents",
+      "school": {
+        "name": "École Supérieure de Technologie de Béni Mellal",
+        "acronym": "EST Béni Mellal",
+        "city": "Béni Mellal",
+        "country": "Morocco"
+      },
+      "university": {
+        "name": "Université Sultan Moulay Slimane",
+        "acronym": "USMS"
+      },
+      "academic_year": "2026-2027",
+      "study_period": "2026-2027",
+      "year": "2027",
+      "status": "Currently pursuing",
+      "note": "Currently pursuing a Bachelor Technologie at EST Béni Mellal (USMS) — Énergies Renouvelables, Hydrogène Vert et Systèmes Énergétiques Intelligents"
     }
   ],
 
@@ -354,6 +378,7 @@
     "medium_term": [
       "Build stronger expertise in renewable energy",
       "Develop professional experience in solar energy",
+      "Complete the Bachelor Technologie in Énergies Renouvelables, Hydrogène Vert et Systèmes Énergétiques Intelligents",
       "Grow Warstom",
       "Launch 4-Event",
       "Develop Weyra AI",
@@ -443,6 +468,10 @@
     "Solarax has its own professional network of skilled technicians.",
     "Do not describe Solarax as a freelancer marketplace.",
     "Distinguish between planned, under-development and launched projects.",
-    "Do not present old Warstom service packages as the current core business model unless specifically requested."
+    "Do not present old Warstom service packages as the current core business model unless specifically requested.",
+    "Always distinguish between completed qualifications and ongoing studies. The DTS Génie Électrique – Énergies Renouvelables (OFPPT – CFMMER Rabat, 2024–2026, final grade 15.84/20) is completed. The Bachelor Technologie at EST Béni Mellal (USMS, 2026–2027) is currently in progress.",
+    "Wassim is currently pursuing a Bachelor Technologie in Énergies Renouvelables, Hydrogène Vert et Systèmes Énergétiques Intelligents at EST Béni Mellal (Université Sultan Moulay Slimane), after having completed his DTS.",
+    "Never invent academic achievements, grades, certificates or qualifications that are not present in this profile.",
+    "Answer naturally and professionally in Arabic, Moroccan Darija, French or English depending on the language the user writes in."
   ]
 }
